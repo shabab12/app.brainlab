@@ -1,0 +1,26 @@
+:root {
+  --primary: #2757C2;
+  --primary-dark: #2656C2;
+  --primary-70: #4783D8;
+  --primary-50: #5CA1E7;
+  --primary-30: #68B1F0;
+  --primary-10: #75C4F9;
+  --logo: #430051;
+  --sidebar-icon: #db34de;
+}
+
+.bg-grad-sidebar {
+  background-image: -webkit-gradient(
+    linear,
+    left bottom,
+    left top,
+    from(#2C5DC5),
+    to(#5CA0E7)
+  );
+
+  background-image: linear-gradient(
+    0deg,
+    #3368CB,
+    rgb(100, 5, 113)
+  );
+}
