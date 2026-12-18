@@ -108,4 +108,4 @@ Route::group(["middleware" => ["auth:sanctum" , "quiz.invitation.consumed"]], fu
     Route::get('/download/domain-report/{reportId}', DownloadDomainReportPdfController::class)->name('download.pdf');
 });
 
-Route::get('/show-quiz/{quizReport}', [ShowQuizController::class , 'show'])->name('quiz.report.show');
+Route::get('/show-quiz/{quizReport}', [ShowQuizController::class , 'show'])->middleware('signed:relative')->name('quiz.report.show');

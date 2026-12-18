@@ -31,7 +31,14 @@ class QuizReportController extends Controller
     public function show($quizReportId): \Inertia\Response
     {
         $user = auth()->user();
-        $quizReport = QuizReport::where('id', intval($quizReportId))->with(['symbolReport', 'domainReport', 'skillReport', 'quiz.type'])->first();
+        $quizReport = QuizReport::where('id', intval($quizReportId))->with(['symbolReport', 'domainReport', 'skillReport', 'quiz.type'])->firstOrFail();
+
+        // Only the report owner, a super admin, or staff of the owner's team can see it
+        $owner = $quizReport->user;
+        $canView = $quizReport->user_id == $user->id
+            || $user->role == 'super_admin'
+            || (in_array($user->role, ['team_owner', 'counselor']) && !is_null($owner) && $owner->team_id == $user->team_id);
+        abort_unless($canView, 404);
 
         $skills = null;
         $skillsJson = null;

@@ -98,28 +98,30 @@ Route::get('/', function () {
 Route::post('/', function (Request $request) {
     request()->validate([
         'name' => 'required|string',
-        'email' => 'required|email',
+        'email' => 'required|email|unique:users,email,' . auth()->id(),
         'password' => 'nullable|string|confirmed',
-        'profile_photo_path' => 'nullable',
         'phone' => 'nullable'
     ]);
 
-    if (request()->has('password')) {
-        auth()->user()->update([
-            'name' => request('name'),
-            'email' => request('email'),
-            'profile_photo_path' => $request->file('profile_photo_path') ? $request->file('profile_photo_path')->store('/') : auth()->user()->profile_photo_path,
-            'password' => bcrypt(request('password')),
-            'phone' => $request->input('phone')
-        ]);
-    } else {
-        auth()->user()->update([
-            'name' => request('name'),
-            'email' => request('email'),
-            'profile_photo_path' => $request->file('profile_photo_path')->store('/'),
-            'phone' => $request->input('phone')
+    // Only real images can be uploaded as a profile photo
+    if ($request->hasFile('profile_photo_path')) {
+        request()->validate([
+            'profile_photo_path' => 'image|mimes:jpg,jpeg,png,gif,webp|max:4096',
         ]);
     }
+
+    $data = [
+        'name' => request('name'),
+        'email' => request('email'),
+        'profile_photo_path' => $request->hasFile('profile_photo_path') ? $request->file('profile_photo_path')->store('/') : auth()->user()->profile_photo_path,
+        'phone' => $request->input('phone')
+    ];
+
+    if (request()->filled('password')) {
+        $data['password'] = bcrypt(request('password'));
+    }
+
+    auth()->user()->update($data);
 
     return response()->json(__("Your profile has been updated!"));
 });

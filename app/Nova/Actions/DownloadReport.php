@@ -34,7 +34,7 @@ class DownloadReport extends Action
 
         $file = Storage::disk('public')->path("report-{$quizSubmission->id}.pdf");
 
-        Browsershot::url(url(route('quiz.report.show', $quizSubmission->quizReport)))->savePdf($file);
+        Browsershot::url(url(\Illuminate\Support\Facades\URL::signedRoute('quiz.report.show', $quizSubmission->quizReport, now()->addMinutes(10), false)))->savePdf($file);
 
         return Action::download(Storage::url("report-{$quizSubmission->id}.pdf"),
             $quizSubmission->user->name.'-'.

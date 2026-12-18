@@ -24,7 +24,7 @@ class RegisterCodeController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'role' => $data['role'],
+            'role' => 'student',
             'phone' => $data['phone'],
             'team_id' => $code->counselor->team_id,
             'counselor_id' => $code->counselor_id,

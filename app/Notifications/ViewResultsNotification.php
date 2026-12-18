@@ -39,7 +39,7 @@ class ViewResultsNotification extends Notification implements ShouldQueue, Loggi
     {
         $file = Storage::path("/report-{$this->report->id}.pdf");
 
-        Browsershot::url(url(route('quiz.report.show', $this->report)))->savePdf($file);
+        Browsershot::url(url(\Illuminate\Support\Facades\URL::signedRoute('quiz.report.show', $this->report, now()->addMinutes(10), false)))->savePdf($file);
 
         return (new MailMessage)
             ->greeting('أهلاً')

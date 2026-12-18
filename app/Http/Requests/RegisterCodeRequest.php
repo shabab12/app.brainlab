@@ -22,7 +22,6 @@ class RegisterCodeRequest extends FormRequest
                 'required',
             ],
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['required', 'accepted'] : '',
-            'role' => ['nullable'],
             'code' => [new CodeNotConsumedRule , new CodeExistsRule]
         ];
     }

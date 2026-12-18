@@ -65,14 +65,22 @@ class AcceptInvitationController extends Controller
             'password' => ['required', 'string', new Password, 'confirmed'],
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['required', 'accepted'] : '',
         ])->validate();
+
+        // The role comes from the invitation, never from the request
+        $invitation = Invitation::where('email', $request->input('email'))->first();
+        if (is_null($invitation)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'email' => 'لا توجد دعوة لهذا البريد الإلكتروني',
+            ]);
+        }
+
         $user = User::create([
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'phone' => $request->input('phone'),
             'password' => Hash::make($request->input('password')),
-            'role' => $request->input('role')
+            'role' => $invitation->role
         ]);
-        $invitation = Invitation::where('email' , $user->email)->first();
 
         // if the user is a team owner
         // Get team associate team id
